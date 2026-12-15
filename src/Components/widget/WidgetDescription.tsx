@@ -76,17 +76,42 @@ function WidgetDescription({
   }, [cityName])
 
   const clima = async (lat: number, lon: number) => {
+    const parsedLat = Number(lat)
+    const parsedLon = Number(lon)
+    if (
+      !Number.isFinite(parsedLat) ||
+      !Number.isFinite(parsedLon) ||
+      parsedLat < -90 ||
+      parsedLat > 90 ||
+      parsedLon < -180 ||
+      parsedLon > 180
+    ) {
+      setError(true)
+      onGetHourly({
+        country: null,
+        date: '',
+        temp: [],
+        hour: [],
+        code: [],
+        actualHourCode: null,
+        sensation: null,
+        wind: null
+      })
+      return
+    }
+    const safeLat = parsedLat
+    const safeLon = parsedLon
     try {
       setIsLoading(true)
       const res = await axios({
-        url: `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&units=metric&appid=c5b5acc1e079fe482a6e9804d2ff18da`,
+        url: `https://api.openweathermap.org/data/2.5/forecast?lat=${safeLat}&lon=${safeLon}&units=metric&appid=c5b5acc1e079fe482a6e9804d2ff18da`,
         method: 'GET'
       })
 
       const { city, list } = res.data
 
       const resHourly = await axios({
-        url: `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,weathercode`,
+        url: `https://api.open-meteo.com/v1/forecast?latitude=${safeLat}&longitude=${safeLon}&hourly=temperature_2m,weathercode`,
         method: 'GET'
       })
 
